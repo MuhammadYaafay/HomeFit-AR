@@ -43,17 +43,19 @@ const saveProduct = async (productData: any, isUpdate = false) => {
 };
 const getProductById = async (id: string) => {
   // Mock data - replace with actual API call
-  const mockProduct = {
-    id,
-    name: 'Sample Product',
-    description: 'This is a sample product description',
-    price: '99.99',
-    category: 'Electronics',
-    stock: '100',
-    sku: 'SKU-' + Math.random().toString(36).substr(2, 8).toUpperCase(),
-    status: 'published',
-    image: 'https://via.placeholder.com/300',
-  };
+  const mockProduct =   {
+      id: 'f676bf63-db27-4eda-9b68-ee1ee3c591ec',
+      name: 'Industrial Metal Canopy Bed',
+      description: 'Elevated in striking modern-industrial style, this canopy bed features a bold steel frame with a matte finish.',
+      category: 'Beds',
+      price: 999.99,
+      sales: 190,
+      revenue: 189998.1,
+      growth: 18.3,
+      stock: 18,
+      rating: 4.8,
+      image: 'https://res.cloudinary.com/dmpinsiam/image/upload/v1760470454/ecommerce/products/khlt31mjw6ejdwmrz28t.jpg'
+    }
   
   return new Promise((resolve) => {
     setTimeout(() => resolve(mockProduct), 500);
@@ -78,7 +80,26 @@ export default function ProductForm() {
     sku: '',
     status: 'draft',
     image: '',
+    sizes: [] as string[],
+    colors: [] as string[],
   });
+
+  const sizeOptions = ['Twin', 'Full', 'Queen', 'King', 'Small', 'Medium', 'Large'];
+  const colorOptions = [
+    { name: 'Black', value: '#111827' },
+    { name: 'White', value: '#F9FAFB' },
+    { name: 'Gray', value: '#6B7280' },
+    { name: 'Blue', value: '#3B82F6' },
+    { name: 'Green', value: '#10B981' },
+    { name: 'Brown', value: '#8B5E3C' },
+    { name: 'Beige', value: '#D1BFA3' },
+    { name: 'Walnut', value: '#773F1A' },
+  ];
+  const categoryOptions = ['Beds', 'Sofas', 'Dining', 'Chairs', 'Tables'];
+
+  const [showSizes, setShowSizes] = useState(false);
+  const [showColors, setShowColors] = useState(true);
+  const [showCategory, setShowCategory] = useState(false);
 
   useEffect(() => {
     if (isEditMode) {
@@ -99,6 +120,8 @@ export default function ProductForm() {
         sku: product.sku,
         status: product.status,
         image: product.image,
+        sizes: [],
+        colors: [],
       });
     } catch (error) {
       console.error('Error loading product:', error);
@@ -106,6 +129,29 @@ export default function ProductForm() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const toggleSize = (size: string) => {
+    setFormData(prev => ({
+      ...prev,
+      sizes: prev.sizes.includes(size)
+        ? prev.sizes.filter(s => s !== size)
+        : [...prev.sizes, size]
+    }));
+  };
+
+  const toggleColor = (color: string) => {
+    setFormData(prev => ({
+      ...prev,
+      colors: prev.colors.includes(color)
+        ? prev.colors.filter(c => c !== color)
+        : [...prev.colors, color]
+    }));
+  };
+
+  const selectCategory = (category: string) => {
+    setFormData(prev => ({ ...prev, category }));
+    setShowCategory(false);
   };
 
   const validateForm = () => {
@@ -207,7 +253,7 @@ export default function ProductForm() {
       >
         {/* Product Image */}
         <View style={styles.imageSection}>
-          <View style={[styles.imagePlaceholder, { backgroundColor: theme.colors.card }]}>
+          <View style={[styles.imagePlaceholder, { backgroundColor: theme.colors.surface }]}>
             {formData.image ? (
               <Image 
                 source={{ uri: formData.image }} 
@@ -244,7 +290,7 @@ export default function ProductForm() {
               style={[
                 styles.input, 
                 { 
-                  backgroundColor: theme.colors.card,
+                  backgroundColor: theme.colors.surface,
                   color: theme.colors.text,
                   borderColor: errors.name ? theme.colors.error : theme.colors.border
                 }
@@ -276,7 +322,7 @@ export default function ProductForm() {
               style={[
                 styles.textArea, 
                 { 
-                  backgroundColor: theme.colors.card,
+                  backgroundColor: theme.colors.surface,
                   color: theme.colors.text,
                   borderColor: theme.colors.border
                 }
@@ -302,7 +348,7 @@ export default function ProductForm() {
               style={[
                 styles.input, 
                 { 
-                  backgroundColor: theme.colors.card,
+                  backgroundColor: theme.colors.surface,
                   color: theme.colors.text,
                   borderColor: errors.price ? theme.colors.error : theme.colors.border
                 }
@@ -323,6 +369,81 @@ export default function ProductForm() {
             )}
           </View>
 
+          {/* Sizes */}
+          <View style={styles.inputGroup}>
+            <View style={styles.inputLabelContainer}>
+              <Tag size={16} color={theme.colors.text} style={styles.inputIcon} />
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Sizes</Text>
+            </View>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => setShowSizes(!showSizes)}
+              style={[styles.selectContainer, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+            >
+              <Text style={[styles.selectInput, { color: theme.colors.text }]}>
+                {formData.sizes.length ? formData.sizes.join(', ') : 'Select sizes'}
+              </Text>
+            </TouchableOpacity>
+            {showSizes && (
+              <View style={[styles.dropdownPanel, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}> 
+                <View style={styles.chipsWrap}>
+                  {sizeOptions.map(sz => (
+                    <TouchableOpacity
+                      key={sz}
+                      onPress={() => toggleSize(sz)}
+                      style={[styles.chip, formData.sizes.includes(sz) && { backgroundColor: theme.colors.primary }]}
+                    >
+                      <Text style={[styles.chipText, { color: formData.sizes.includes(sz) ? '#fff' : theme.colors.text }]}>{sz}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+          </View>
+          
+
+          {/* Colors */}
+          <View style={styles.inputGroup}>
+            <View style={styles.inputLabelContainer}>
+              <Tag size={16} color={theme.colors.text} style={styles.inputIcon} />
+              <Text style={[styles.inputLabel, { color: theme.colors.text }]}>Colors</Text>
+            </View>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => setShowColors(!showColors)}
+              style={[styles.selectContainer, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                {formData.colors.length ? (
+                  <>
+                    {formData.colors.slice(0, 3).map(c => (
+                      <View key={c} style={[styles.colorDot, { backgroundColor: c }]} />
+                    ))}
+                    {formData.colors.length > 3 && (
+                      <Text style={{ color: theme.colors.text }}>+{formData.colors.length - 3}</Text>
+                    )}
+                  </>
+                ) : null}
+                <Text style={[styles.selectInput, { color: theme.colors.text }]}> 
+                  {formData.colors.length ? 'Selected colors' : 'Select colors'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+            {showColors && (
+              <View style={[styles.dropdownPanel, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}> 
+                <View style={styles.colorsWrap}>
+                  {colorOptions.map(c => (
+                    <TouchableOpacity key={c.value} style={[styles.colorItem, formData.colors.includes(c.value) && { borderColor: theme.colors.primary }]} onPress={() => toggleColor(c.value)}>
+                      <View style={[styles.colorSwatch, { backgroundColor: c.value, borderColor: formData.colors.includes(c.value) ? theme.colors.primary : 'rgba(0,0,0,0.1)' }]} />
+                      <Text style={[styles.colorName, { color: theme.colors.text }]}>{c.name}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+          </View>
+
+
           {/* Category */}
           <View style={styles.inputGroup}>
             <View style={styles.inputLabelContainer}>
@@ -331,26 +452,28 @@ export default function ProductForm() {
                 Category
               </Text>
             </View>
-            <View style={[
-              styles.selectContainer, 
-              { 
-                backgroundColor: theme.colors.card,
-                borderColor: errors.category ? theme.colors.error : theme.colors.border
-              }
-            ]}>
-              <TextInput
-                style={[styles.selectInput, { color: theme.colors.text }]}
-                value={formData.category}
-                onChangeText={(text) => handleChange('category', text)}
-                placeholder="Select category"
-                placeholderTextColor={theme.colors.text + '80'}
-              />
-              {/* In a real app, you'd have a dropdown/picker here */}
-            </View>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => setShowCategory(!showCategory)}
+              style={[styles.selectContainer, { backgroundColor: theme.colors.surface, borderColor: errors.category ? theme.colors.error : theme.colors.border }]}
+            >
+              <Text style={[styles.selectInput, { color: theme.colors.text }]}>
+                {formData.category ? formData.category : 'Select category'}
+              </Text>
+            </TouchableOpacity>
+            {showCategory && (
+              <View style={[styles.dropdownPanel, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}> 
+                {categoryOptions.map(opt => (
+                  <TouchableOpacity key={opt} style={styles.optionItem} onPress={() => selectCategory(opt)}>
+                    <Text style={[styles.optionText, { color: theme.colors.text }]}>{opt}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
             {errors.category && (
               <View style={styles.errorContainer}>
                 <AlertCircle size={14} color={theme.colors.error} />
-                <Text style={[styles.errorText, { color: theme.colors.error }]}>
+                <Text style={[styles.errorText, { color: theme.colors.error }]}> 
                   {errors.category}
                 </Text>
               </View>
@@ -369,7 +492,7 @@ export default function ProductForm() {
               style={[
                 styles.input, 
                 { 
-                  backgroundColor: theme.colors.card,
+                  backgroundColor: theme.colors.surface,
                   color: theme.colors.text,
                   borderColor: errors.stock ? theme.colors.error : theme.colors.border
                 }
@@ -402,7 +525,7 @@ export default function ProductForm() {
               style={[
                 styles.input, 
                 { 
-                  backgroundColor: theme.colors.card,
+                  backgroundColor: theme.colors.surface,
                   color: theme.colors.text,
                   borderColor: errors.sku ? theme.colors.error : theme.colors.border
                 }
@@ -433,7 +556,7 @@ export default function ProductForm() {
             <View style={[
               styles.selectContainer, 
               { 
-                backgroundColor: theme.colors.card,
+                backgroundColor: theme.colors.surface,
                 borderColor: theme.colors.border
               }
             ]}>
@@ -570,6 +693,79 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 12,
     fontSize: 16,
+  },
+  dropdownPanel: {
+    marginTop: 8,
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+  },
+  optionItem: {
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+  },
+  optionText: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  chipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -4,
+  },
+  chip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    margin: 4,
+  },
+  chipText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  colorsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -6,
+  },
+  colorItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    margin: 6,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  colorSwatch: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.1)',
+  },
+  colorName: {
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  colorDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    marginLeft: 12,
+    marginRight: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.1)',
   },
   errorContainer: {
     flexDirection: 'row',
