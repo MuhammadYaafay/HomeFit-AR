@@ -1,6 +1,18 @@
-# 🚀 HomeFitAR - Local Setup Guide
+# HomeFit-AR
 
-Complete guide to get the entire E-Commerce platform running on your local machine in under 10 minutes!
+A multi-vendor furniture and home-decor marketplace for mobile, with an AR preview so buyers can see a product in their own room before buying. Team project by Muhammad Yaafay and Adil Javed.
+
+- **Mobile app:** React Native (Expo), Firebase
+- **Backend:** Node.js, Express, Prisma ORM, MySQL
+- **Payments:** Stripe Connect (payouts to sellers)
+- **Media and 3D:** Cloudinary, image-to-3D model generation (Hugging Face Space via Gradio) for the AR preview
+- **Admin panel:** React + Vite web dashboard with role-based access control
+
+---
+
+## 🚀 Local Setup Guide
+
+Complete guide to get the whole HomeFit-AR platform running on your local machine in under 10 minutes!
 
 ## 📋 What You'll Need
 
