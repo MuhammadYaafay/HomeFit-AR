@@ -1,0 +1,5 @@
+
+# Firebase config and keystores (add your own locally)
+google-services*.json
+*.keystore
+.DS_Store
